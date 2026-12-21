@@ -37,6 +37,7 @@ jobs:
 
       - name: Fetch GitHub data
         env:
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run fetch
 

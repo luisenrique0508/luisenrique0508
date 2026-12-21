@@ -8,11 +8,11 @@ const OUTPUT_PATH = path.join(DATA_DIR, "github.json");
 
 const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
 const username = config.username;
-const token = process.env.GITHUB_TOKEN?.trim();
+const token = process.env.PROFILE_TOKEN?.trim() || process.env.GITHUB_TOKEN?.trim();
 
 if (!token) {
   console.log(
-    "No GITHUB_TOKEN found. Skipping GitHub GraphQL fetch (cards will render with sample data)."
+    "No PROFILE_TOKEN or GITHUB_TOKEN found. Skipping GitHub GraphQL fetch (cards will render with sample data)."
   );
   process.exit(0);
 }
@@ -33,7 +33,6 @@ const QUERY = `
         first: 100
         ownerAffiliations: OWNER
         isFork: false
-        privacy: PUBLIC
         orderBy: { field: UPDATED_AT, direction: DESC }
       ) {
         totalCount

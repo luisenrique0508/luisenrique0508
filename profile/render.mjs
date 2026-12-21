@@ -303,26 +303,30 @@ function renderIconSvg(iconKey, x, y, size, color) {
 }
 
 // ---------------------------------------------------------------------------
-// Portrait 40x40 Processor (sharp -> 7 shades + smart background masking)
+// Portrait NxN Processor (sharp -> 7 shades + smart background masking)
 // ---------------------------------------------------------------------------
-async function processPortraitGrid() {
-  const avatarPath = path.join(ROOT, config.avatar);
+export async function processPortraitGrid(
+  avatarRelPath = config.avatar,
+  cropCfg = config.avatarCrop ?? { left: 0.04, top: 0.04, size: 0.92 },
+  gridSize = config.portraitGrid ?? 40
+) {
+  const avatarPath = path.join(ROOT, avatarRelPath);
   const meta = await sharp(avatarPath).metadata();
   const minDim = Math.min(meta.width, meta.height);
-  const cropCfg = config.avatarCrop ?? { left: 0.05, top: 0.05, size: 0.9 };
   const cropSize = Math.round(minDim * cropCfg.size);
   const left = Math.max(0, Math.min(meta.width - cropSize, Math.round(meta.width * cropCfg.left)));
   const top = Math.max(0, Math.min(meta.height - cropSize, Math.round(meta.height * cropCfg.top)));
 
+  const W = gridSize;
+  const H = gridSize;
   const { data } = await sharp(avatarPath)
     .extract({ left, top, width: cropSize, height: cropSize })
-    .resize(40, 40, { kernel: "lanczos3" })
+    .sharpen({ sigma: 1.0, m1: 1.1, m2: 2.0 })
+    .resize(W, H, { kernel: "lanczos3" })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  const W = 40;
-  const H = 40;
   const rgbAt = (x, y) => {
     const i = (y * W + x) * 3;
     return [data[i], data[i + 1], data[i + 2]];
@@ -331,7 +335,7 @@ async function processPortraitGrid() {
   // Sample outer top & upper-side border pixels to detect plain background RGB
   const borderSamples = [];
   for (let x = 0; x < W; x++) borderSamples.push(rgbAt(x, 0));
-  for (let y = 1; y < 24; y++) {
+  for (let y = 1; y < Math.floor(H * 0.6); y++) {
     borderSamples.push(rgbAt(0, y), rgbAt(W - 1, y));
   }
   const median = (arr) => {
@@ -342,7 +346,7 @@ async function processPortraitGrid() {
   const bgG = median(borderSamples.map((p) => p[1]));
   const bgB = median(borderSamples.map((p) => p[2]));
   const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
-  const bgIsNavy = bgB - bgR > 12 && bgLum < 80;
+  const bgIsNavy = bgB - bgR > 10 && bgLum < 80;
 
   const isBgColor = (x, y) => {
     const [r, g, b] = rgbAt(x, y);
@@ -367,7 +371,7 @@ async function processPortraitGrid() {
     }
   };
   for (let x = 0; x < W; x++) enqueue(x, 0);
-  for (let y = 0; y < 32; y++) {
+  for (let y = 0; y < Math.floor(H * 0.8); y++) {
     enqueue(0, y);
     enqueue(W - 1, y);
   }
@@ -380,21 +384,22 @@ async function processPortraitGrid() {
     if (cy < H - 1) enqueue(cx, cy + 1);
   }
 
-  // Compute luminance for foreground pixels and stretch contrast cleanly
+  // Compute luminance for foreground pixels; normalize using face zone (upper 75%)
+  // so bright white clothing at the bottom never compresses facial contrast
   const lums = new Float32Array(W * H);
-  const fgLums = [];
+  const faceLums = [];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const idx = y * W + x;
       const [r, g, b] = rgbAt(x, y);
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       lums[idx] = lum;
-      if (!isBg[idx]) fgLums.push(lum);
+      if (!isBg[idx] && y < Math.floor(H * 0.75)) faceLums.push(lum);
     }
   }
-  fgLums.sort((a, b) => a - b);
-  const lo = fgLums[Math.floor(fgLums.length * 0.03)] ?? 10;
-  const hi = fgLums[Math.floor(fgLums.length * 0.97)] ?? 240;
+  faceLums.sort((a, b) => a - b);
+  const lo = faceLums[Math.floor(faceLums.length * 0.04)] ?? 10;
+  const hi = faceLums[Math.floor(faceLums.length * 0.96)] ?? 210;
   const span = Math.max(1, hi - lo);
 
   // Return normalized [0..1] foreground brightness (or -1 for background)
@@ -457,29 +462,32 @@ async function renderHeaderCard(mode, portraitGrid) {
   const p = config.palette[mode];
   const isDark = mode === "dark";
 
-  // Left: 40x40 portrait grid
-  const pSize = 7.2;
-  const pGap = 1.4;
-  const pPitch = pSize + pGap; // 8.6 -> 40 * 8.6 - 1.4 = 342.6px
+  // Left: NxN portrait grid (40x40 or 48x48 inside the same 342.6px frame)
+  const gridN = portraitGrid.length;
+  const frameSize = 342.6;
+  const pGap = gridN >= 46 ? 1.15 : 1.4;
+  const pSize = Number(((frameSize - pGap * (gridN - 1)) / gridN).toFixed(2));
+  const pPitch = pSize + pGap;
   const pOriginX = 36;
   const pOriginY = 39;
 
   // Background grid + foreground squares grouped into 22 diagonal wave classes
   let portraitBgRects = "";
   let portraitFgRects = "";
-  for (let y = 0; y < 40; y++) {
-    for (let x = 0; x < 40; x++) {
+  const rxVal = gridN >= 46 ? "1.3" : "1.6";
+  for (let y = 0; y < gridN; y++) {
+    for (let x = 0; x < gridN; x++) {
       const rx = (pOriginX + x * pPitch).toFixed(1);
       const ry = (pOriginY + y * pPitch).toFixed(1);
-      portraitBgRects += `<rect x="${rx}" y="${ry}" width="${pSize}" height="${pSize}" rx="1.6" fill="${p.portrait[0]}"/>`;
+      portraitBgRects += `<rect x="${rx}" y="${ry}" width="${pSize}" height="${pSize}" rx="${rxVal}" fill="${p.portrait[0]}"/>`;
       const v = portraitGrid[y][x];
       if (v >= 0) {
         // Flip luminance-to-shade between dark & light so face reads cleanly in both modes
         const shadeIdx = isDark
           ? 1 + Math.round(Math.pow(v, 0.82) * 6)
           : 1 + Math.round(Math.pow(1 - v, 0.88) * 6);
-        const wave = Math.min(21, Math.floor((x + y) / 3.7));
-        portraitFgRects += `<rect class="pw w${wave}" x="${rx}" y="${ry}" width="${pSize}" height="${pSize}" rx="1.6" fill="${p.portrait[shadeIdx]}"/>`;
+        const wave = Math.min(21, Math.floor(((x + y) / (gridN * 2)) * 22));
+        portraitFgRects += `<rect class="pw w${wave}" x="${rx}" y="${ry}" width="${pSize}" height="${pSize}" rx="${rxVal}" fill="${p.portrait[shadeIdx]}"/>`;
       }
     }
   }
@@ -1414,4 +1422,6 @@ async function main() {
   );
 }
 
-await main();
+if (import.meta.main) {
+  await main();
+}

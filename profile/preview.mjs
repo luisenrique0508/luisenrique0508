@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { processPortraitGrid } from "./render.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CARDS_DIR = path.join(ROOT, "profile", "cards");
@@ -202,10 +203,130 @@ function buildHtml() {
 </html>`;
 }
 
+function renderStaticPortraitSvg(grid, palette, isDark) {
+  const n = grid.length;
+  const frame = 342.6;
+  const gap = n >= 46 ? 1.15 : 1.4;
+  const size = Number(((frame - gap * (n - 1)) / n).toFixed(2));
+  const pitch = size + gap;
+  const rx = n >= 46 ? "1.3" : "1.6";
+  let rects = "";
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const px = (12 + x * pitch).toFixed(1);
+      const py = (12 + y * pitch).toFixed(1);
+      const v = grid[y][x];
+      let fill = palette.portrait[0];
+      if (v >= 0) {
+        const idx = isDark
+          ? 1 + Math.round(Math.pow(v, 0.82) * 6)
+          : 1 + Math.round(Math.pow(1 - v, 0.88) * 6);
+        fill = palette.portrait[idx];
+      }
+      rects += `<rect x="${px}" y="${py}" width="${size}" height="${size}" rx="${rx}" fill="${fill}"/>`;
+    }
+  }
+  const total = Math.ceil(frame + 24);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}" style="width:100%;height:auto;display:block;border-radius:12px;background:${palette.card};border:1px solid ${palette.border};">${rects}</svg>`;
+}
+
+async function buildCompareHtml() {
+  const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  const variants = [
+    {
+      id: "A",
+      title: "A · Hexacore (encuadre completo) · 40×40",
+      desc: "avatar.jpg · size 0.92 · 40×40",
+      file: "profile/avatar.jpg",
+      crop: { left: 0.04, top: 0.04, size: 0.92 },
+      grid: 40,
+    },
+    {
+      id: "B",
+      title: "B · Hexacore (encuadre completo) · 48×48 HD",
+      desc: "avatar.jpg · size 0.92 · 48×48 (+44% detalle)",
+      file: "profile/avatar.jpg",
+      crop: { left: 0.04, top: 0.04, size: 0.92 },
+      grid: 48,
+    },
+    {
+      id: "C",
+      title: "C · Foto GitHub (con iconos) · 40×40",
+      desc: "avatar-gh.jpg · encuadre completo · 40×40",
+      file: "profile/avatar-gh.jpg",
+      crop: { left: 0.0, top: 0.0, size: 1.0 },
+      grid: 40,
+    },
+    {
+      id: "D",
+      title: "D · Foto GitHub (sin cortar hombros) · 48×48 HD",
+      desc: "avatar-gh.jpg · encuadre completo · 48×48",
+      file: "profile/avatar-gh.jpg",
+      crop: { left: 0.0, top: 0.0, size: 1.0 },
+      grid: 48,
+    },
+  ];
+
+  const rendered = [];
+  for (const v of variants) {
+    if (!fs.existsSync(path.join(ROOT, v.file))) continue;
+    const grid = await processPortraitGrid(v.file, v.crop, v.grid);
+    rendered.push({
+      ...v,
+      darkSvg: renderStaticPortraitSvg(grid, config.palette.dark, true),
+      lightSvg: renderStaticPortraitSvg(grid, config.palette.light, false),
+    });
+  }
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Comparador de Retrato — @${config.username}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-monospace, Menlo, monospace; background: #090b0f; color: #f1f5f9; padding: 28px; }
+    h1 { margin: 0 0 8px; font-size: 18px; }
+    p.sub { margin: 0 0 24px; color: #8fa3cc; font-size: 13px; }
+    a { color: #8fb2ff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1280px; margin: 0 auto 32px; }
+    .card { background: #0d1117; border: 1px solid #21262d; border-radius: 12px; padding: 16px; }
+    .card h2 { margin: 0 0 4px; font-size: 13px; color: #f1f5f9; }
+    .card small { display: block; margin-bottom: 12px; color: #8fa3cc; font-size: 11px; }
+    .light-wrap { background: #ffffff; border-radius: 12px; padding: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div style="max-width:1280px;margin:0 auto;">
+    <h1>Comparador de Retrato (Plata / Marfil frío) — @${config.username}</h1>
+    <p class="sub">Arriba: Dark Mode · Abajo: Light Mode · <a href="/">← Volver al preview completo del README</a></p>
+  </div>
+  <div class="grid">
+    ${rendered
+      .map(
+        (v) => `
+      <div class="card">
+        <h2>${v.title}</h2>
+        <small>${v.desc}</small>
+        ${v.darkSvg}
+        <div class="light-wrap">${v.lightSvg}</div>
+      </div>`
+      )
+      .join("")}
+  </div>
+</body>
+</html>`;
+}
+
 const server = Bun.serve({
   port: PORT,
-  fetch(req) {
+  async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === "/compare") {
+      return new Response(await buildCompareHtml(), {
+        headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       return new Response(buildHtml(), {
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

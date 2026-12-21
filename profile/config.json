@@ -4,9 +4,10 @@
   "role": "CTO @ Hexacore · Software & Systems Engineer",
   "location": "Oruro, Bolivia",
   "avatar": "profile/avatar.jpg",
+  "portraitGrid": 48,
   "avatarCrop": {
     "left": 0.04,
-    "top": 0.05,
+    "top": 0.04,
     "size": 0.92
   },
   "about": [
@@ -149,13 +150,13 @@
       "languages": ["#8FB2FF", "#5B8DF9", "#3B71F0", "#2A54BE", "#1F4299", "#52648A"],
       "portrait": [
         "#132042",
-        "#222E47",
-        "#3A4763",
-        "#586886",
-        "#7E8FAD",
-        "#A8B7D0",
-        "#D3DDEB",
-        "#F4F7FC"
+        "#2A395A",
+        "#425375",
+        "#617396",
+        "#8799BA",
+        "#B0C0DA",
+        "#D8E2F0",
+        "#F6F9FE"
       ]
     }
   }
