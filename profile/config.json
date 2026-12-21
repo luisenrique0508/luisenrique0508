@@ -1,7 +1,7 @@
 {
   "username": "luisenrique0508",
   "shortName": "LUENRII",
-  "role": "CTO @ Hexacore · Software & Systems Engineer",
+  "role": "CTO @ Hexacore · Software & Systems Engineer & IT Systems Technician",
   "location": "Oruro, Bolivia",
   "avatar": "profile/avatar.jpg",
   "portraitGrid": 48,
@@ -36,18 +36,24 @@
     { "name": "NestJS", "icon": "nestjs", "color": "#E0234E" },
     { "name": "Angular", "icon": "angular", "color": "#DD0031" },
     { "name": "Astro", "icon": "astro", "color": "#FF5D01" },
-    { "name": "Svelte", "icon": "svelte", "color": "#FF3E00" },
+    { "name": "Vue", "icon": "vue", "color": "#4FC08D" },
     { "name": "Go", "icon": "go", "color": "#00ADD8" },
     { "name": "Rust", "icon": "rust", "colorDark": "#F74C00", "colorLight": "#CE422B" },
-    { "name": "PostgreSQL", "icon": "postgresql", "colorDark": "#8FB2FF", "colorLight": "#336791" },
-    { "name": "AWS", "icon": "aws", "color": "#FF9900" },
-    { "name": "Kubernetes", "icon": "kubernetes", "colorDark": "#5B8FFF", "colorLight": "#326CE5" },
+    { "name": "Java", "icon": "java", "colorDark": "#F89820", "colorLight": "#E76F00" },
+    { "name": "Python", "icon": "python", "colorDark": "#4B8BBE", "colorLight": "#3776AB" },
+    { "name": "TypeScript", "icon": "typescript", "colorDark": "#4D9AFF", "colorLight": "#3178C6" },
     { "name": "Flutter", "icon": "flutter", "colorDark": "#45D1FD", "colorLight": "#02569B" },
     { "name": "Kotlin", "icon": "kotlin", "color": "#7F52FF" },
     { "name": "Laravel", "icon": "laravel", "colorDark": "#FF453A", "colorLight": "#E0281C" },
-    { "name": "TypeScript", "icon": "typescript", "colorDark": "#4D9AFF", "colorLight": "#3178C6" },
+    { "name": "GraphQL", "icon": "graphql", "color": "#E10098" },
+    { "name": "RESTful", "icon": "restful", "colorDark": "#38BDF8", "colorLight": "#0284C7" },
+    { "name": "PostgreSQL", "icon": "postgresql", "colorDark": "#8FB2FF", "colorLight": "#336791" },
+    { "name": "MongoDB", "icon": "mongodb", "color": "#47A248" },
+    { "name": "Supabase", "icon": "supabase", "color": "#3FCF8E" },
+    { "name": "Firebase", "icon": "firebase", "color": "#FFCA28" },
+    { "name": "AWS", "icon": "aws", "color": "#FF9900" },
     { "name": "Docker", "icon": "docker", "color": "#2496ED" },
-    { "name": "Redis", "icon": "redis", "color": "#FF4438" },
+    { "name": "Podman", "icon": "podman", "colorDark": "#A855F7", "colorLight": "#892CA0" },
     { "name": "Bun", "icon": "bun", "colorDark": "#FBF0DF", "colorLight": "#C26D2D" }
   ],
   "projects": [
@@ -58,6 +64,22 @@
       "language": "Astro",
       "languageColor": "#FF5D01",
       "tags": ["Clean Arch", "DDD", "Cloud"]
+    },
+    {
+      "name": "TicketUTO",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "University ticketing & support workflow platform built for UTO.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["NestJS", "Angular", "PostgreSQL"]
+    },
+    {
+      "name": "CMS-FCS",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "Versioned faculty & institutional CMS with zero-code publishing.",
+      "language": "Astro",
+      "languageColor": "#FF5D01",
+      "tags": ["Astro", "NestJS", "PostgreSQL"]
     },
     {
       "name": "UdaBooks",
@@ -76,12 +98,12 @@
       "tags": ["NestJS", "Angular", "Redis"]
     },
     {
-      "name": "SIFE & Enterprise Suite",
+      "name": "CliniCore",
       "url": "https://startup-hexacore.vercel.app/#proyectos",
-      "description": "Electronic invoicing (Java), TicketUTO & full-stack NestJS commerce.",
-      "language": "Java",
-      "languageColor": "#EA2D2E",
-      "tags": ["Java", "NestJS", "PostgreSQL"]
+      "description": "Medical records & clinical scheduling suite cutting wait times by 65%.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["NestJS", "Flutter", "PostgreSQL"]
     }
   ],
   "links": [
@@ -92,10 +114,10 @@
       "icon": "hexacore"
     },
     {
-      "label": "GitHub",
-      "handle": "@luisenrique0508",
-      "url": "https://github.com/luisenrique0508",
-      "icon": "github"
+      "label": "WhatsApp",
+      "handle": "+591 68367213",
+      "url": "https://wa.me/59168367213?text=Hola%20Hexacore%2C%20quiero%20agendar%20una%20consultor%C3%ADa%20para%20mi%20proyecto.",
+      "icon": "whatsapp"
     },
     {
       "label": "LinkedIn",

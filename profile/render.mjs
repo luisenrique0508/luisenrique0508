@@ -237,11 +237,18 @@ const SIMPLE_ICON_MAP = {
   nestjs: "siNestjs",
   angular: "siAngular",
   astro: "siAstro",
+  vue: "siVuedotjs",
   svelte: "siSvelte",
   go: "siGo",
   rust: "siRust",
+  java: "siOpenjdk",
   postgresql: "siPostgresql",
+  mongodb: "siMongodb",
+  supabase: "siSupabase",
+  firebase: "siFirebase",
+  graphql: "siGraphql",
   kubernetes: "siKubernetes",
+  podman: "siPodman",
   flutter: "siFlutter",
   kotlin: "siKotlin",
   laravel: "siLaravel",
@@ -255,6 +262,7 @@ const SIMPLE_ICON_MAP = {
   redis: "siRedis",
   bun: "siBun",
   github: "siGithub",
+  whatsapp: "siWhatsapp",
   instagram: "siInstagram",
   gmail: "siGmail",
 };
@@ -287,6 +295,13 @@ function renderIconSvg(iconKey, x, y, size, color) {
       return `<g transform="translate(${x}, ${y}) scale(${scale.toFixed(4)})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="12 2.5 20.2 7.25 20.2 16.75 12 21.5 3.8 16.75 3.8 7.25"/>
         <polygon points="12 7.5 15.9 9.75 15.9 14.25 12 16.5 8.1 14.25 8.1 9.75" fill="${color}" fill-opacity="0.22"/>
+      </g>`;
+    case "restful":
+      return `<g transform="translate(${x}, ${y}) scale(${scale.toFixed(4)})" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 5H6a2 2 0 0 0-2 2v3a2 2 0 0 1-1.5 2A2 2 0 0 1 4 14v3a2 2 0 0 0 2 2h2"/>
+        <path d="M16 5h2a2 2 0 0 1 2 2v3a2 2 0 0 0 1.5 2A2 2 0 0 0 20 14v3a2 2 0 0 1-2 2h-2"/>
+        <path d="M9 10h6m-2-2 2 2-2 2"/>
+        <path d="M15 14H9m2 2-2-2 2-2"/>
       </g>`;
     case "email":
       return `<g transform="translate(${x}, ${y}) scale(${scale.toFixed(4)})" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -558,6 +573,7 @@ async function renderHeaderCard(mode, portraitGrid) {
 
   const roleY = Math.round(mOriginY + totalRows * mPitch + 62);
   const locY = roleY + 42;
+  const roleFontSize = config.role.length > 56 ? 17.5 : 20.5;
 
   const fontCss = await getFontFaceCss(config.location, config.role);
 
@@ -615,7 +631,7 @@ async function renderHeaderCard(mode, portraitGrid) {
   <g>${portraitFgRects}</g>
   <g>${matrixRects}</g>
   <g class="meta">
-    <text x="${mOriginX}" y="${roleY}" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="20.5" fill="${p.text}">${esc(config.role)}</text>
+    <text x="${mOriginX}" y="${roleY}" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="${roleFontSize}" fill="${p.text}">${esc(config.role)}</text>
     <rect x="${mOriginX}" y="${locY - 12}" width="10" height="10" rx="2" fill="${p.accent}"/>
     <text x="${mOriginX + 20}" y="${locY - 2}" font-family="'JetBrains Mono', monospace" font-weight="400" font-size="16" fill="${p.secondary}">${esc(config.location)}</text>
   </g>
@@ -701,7 +717,7 @@ async function renderAboutCard(mode) {
 async function renderStackCard(mode) {
   const w = 1280;
   const cols = 8;
-  const tools = config.stack.slice(0, 16);
+  const tools = config.stack;
   const numRows = Math.ceil(tools.length / cols);
   const gap = 14;
   const tileW = (w - 72 - gap * (cols - 1)) / cols; // 138.75px
@@ -719,7 +735,10 @@ async function renderStackCard(mode) {
   tools.forEach((tool, idx) => {
     const col = idx % cols;
     const row = Math.floor(idx / cols);
-    const tx = 36 + col * (tileW + gap);
+    const itemsInRow = row === numRows - 1 ? tools.length - row * cols : cols;
+    const rowWidth = itemsInRow * tileW + (itemsInRow - 1) * gap;
+    const rowStartX = (w - rowWidth) / 2;
+    const tx = rowStartX + col * (tileW + gap);
     const ty = startY + row * (tileH + gap);
     const iconColor = (isDark ? tool.colorDark : tool.colorLight) ?? tool.color ?? p.accent;
     boldChars += tool.name;
@@ -736,7 +755,7 @@ async function renderStackCard(mode) {
   </g>`;
   });
 
-  const tileDelays = tools.map((_, i) => `.t${i}{animation-delay:${(i * 0.085).toFixed(3)}s;}`).join("");
+  const tileDelays = tools.map((_, i) => `.t${i}{animation-delay:${(i * 0.065).toFixed(3)}s;}`).join("");
   const fontCss = await getFontFaceCss(regularChars, boldChars);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tech stack — ${tools.map((t) => t.name).join(", ")}">
@@ -1320,11 +1339,18 @@ function pictureTag(name, alt, width) {
 }
 
 function writeReadme() {
-  const projects = config.projects.slice(0, 4);
+  const projects = config.projects;
   const links = config.links.slice(0, 4);
 
   const projectLink = (i) =>
     `<a href="${esc(projects[i].url)}">${pictureTag(`project-${i}`, `${projects[i].name} — ${projects[i].description}`, "49%")}</a>`;
+
+  const projectRows = [];
+  for (let i = 0; i < projects.length; i += 2) {
+    const pair = [projectLink(i)];
+    if (i + 1 < projects.length) pair.push(projectLink(i + 1));
+    projectRows.push(`<p align="center">\n  ${pair.join("\n  ")}\n</p>`);
+  }
 
   const socialLink = (i) =>
     `<a href="${esc(links[i].url)}">${pictureTag(`link-${i}`, `${links[i].label} (${links[i].handle})`, "23%")}</a>`;
@@ -1354,21 +1380,10 @@ function writeReadme() {
   ${pictureTag("projects-header", "Featured projects", "100%")}
 </p>
 
-<p align="center">
-  ${projectLink(0)}
-  ${projectLink(1)}
-</p>
+${projectRows.join("\n\n")}
 
 <p align="center">
-  ${projectLink(2)}
-  ${projectLink(3)}
-</p>
-
-<p align="center">
-  ${socialLink(0)}
-  ${socialLink(1)}
-  ${socialLink(2)}
-  ${socialLink(3)}
+  ${links.map((_, i) => socialLink(i)).join("\n  ")}
 </p>
 
 <p align="center">
@@ -1402,7 +1417,7 @@ async function main() {
       ["footer", await renderFooterCard(mode)],
     ];
 
-    for (let i = 0; i < Math.min(4, config.projects.length); i++) {
+    for (let i = 0; i < config.projects.length; i++) {
       writes.push([`project-${i}`, await renderProjectCard(mode, config.projects[i], i)]);
     }
     for (let i = 0; i < Math.min(4, config.links.length); i++) {

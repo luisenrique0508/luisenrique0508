@@ -8,10 +8,20 @@ const CONFIG_PATH = path.join(ROOT, "profile", "config.json");
 const PORT = Number(process.env.PORT ?? 4173);
 
 function renderColumn(mode, config) {
-  const projects = config.projects.slice(0, 4);
+  const projects = config.projects;
   const links = config.links.slice(0, 4);
   const card = (name, alt, width = "100%") =>
     `<img src="/profile/cards/${name}-${mode}.svg" alt="${alt}" style="width:${width};display:block;height:auto;" />`;
+
+  const projectPairsHtml = [];
+  for (let i = 0; i < projects.length; i += 2) {
+    const first = `<a href="${projects[i].url}" target="_blank" rel="noreferrer" style="width:49%">${card(`project-${i}`, projects[i].name)}</a>`;
+    const second =
+      i + 1 < projects.length
+        ? `<a href="${projects[i + 1].url}" target="_blank" rel="noreferrer" style="width:49%">${card(`project-${i + 1}`, projects[i + 1].name)}</a>`
+        : "";
+    projectPairsHtml.push(`<div class="row-pair">${first}${second}</div>`);
+  }
 
   return `
     <div class="gh-readme gh-${mode}">
@@ -29,14 +39,7 @@ function renderColumn(mode, config) {
         </div>
         <div class="row-full">${card("streak", "Streak")}</div>
         <div class="row-full">${card("projects-header", "Projects")}</div>
-        <div class="row-pair">
-          <a href="${projects[0].url}" target="_blank" rel="noreferrer" style="width:49%">${card("project-0", projects[0].name)}</a>
-          <a href="${projects[1].url}" target="_blank" rel="noreferrer" style="width:49%">${card("project-1", projects[1].name)}</a>
-        </div>
-        <div class="row-pair">
-          <a href="${projects[2].url}" target="_blank" rel="noreferrer" style="width:49%">${card("project-2", projects[2].name)}</a>
-          <a href="${projects[3].url}" target="_blank" rel="noreferrer" style="width:49%">${card("project-3", projects[3].name)}</a>
-        </div>
+        ${projectPairsHtml.join("\n        ")}
         <div class="row-links">
           ${links
             .map(
