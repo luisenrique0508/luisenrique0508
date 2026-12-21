@@ -1,0 +1,18 @@
+{
+  "name": "luisenrique0508-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "bun run profile/fetch.mjs",
+    "render": "bun run profile/render.mjs",
+    "build": "bun run fetch && bun run render",
+    "preview": "bun run profile/preview.mjs"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0",
+    "subset-font": "2.10.0"
+  }
+}
