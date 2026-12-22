@@ -307,6 +307,9 @@ function renderIconSvg(iconKey, x, y, size, color, mode = "dark") {
       if (iconKey === "aws") {
         body = body.replaceAll("#222f3e", "#F1F5F9");
       }
+      if (iconKey === "astro") {
+        body = body.replaceAll("#17191e", "#F1F5F9");
+      }
       if (iconKey === "rust") {
         body = body.replace(/fill="#000(?:000)?"/gi, 'fill="#F1F5F9"').replace(/stroke="#000(?:000)?"/gi, 'stroke="#F1F5F9"');
       }
@@ -1233,7 +1236,7 @@ async function renderProjectCard(mode, project, idx) {
   let miniSq = "";
   for (let i = 0; i < 4; i++) {
     const mx = w - 32 - (4 - i) * 14;
-    const delay = (idx * 0.18 + i * 0.09).toFixed(2);
+    const delay = (idx * 0.11 + i * 0.08).toFixed(2);
     miniSq += `<rect class="psq" style="animation-delay:${delay}s" x="${mx}" y="30" width="10" height="10" rx="2" fill="${p.squares[i + 1]}"/>`;
   }
 
@@ -1250,7 +1253,7 @@ async function renderProjectCard(mode, project, idx) {
     cursorX -= 8;
   }
 
-  const baseDelay = (idx * 0.18).toFixed(2);
+  const baseDelay = (idx * 0.11).toFixed(2);
   const fontCss = await getFontFaceCss(regularChars, boldChars);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(project.name)} — ${esc(project.description)}">

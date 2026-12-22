@@ -106,6 +106,38 @@
       "language": "TypeScript",
       "languageColor": "#3178C6",
       "tags": ["NestJS", "Flutter", "PostgreSQL"]
+    },
+    {
+      "name": "SIFE",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "Electronic invoicing platform built for compliant enterprise billing.",
+      "language": "Java",
+      "languageColor": "#EA2D2E",
+      "tags": ["Java", "Spring Boot", "FinTech"]
+    },
+    {
+      "name": "E-Commerce Suite",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "Full-stack commerce platform with modular NestJS API & PostgreSQL.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["NestJS", "Angular", "PostgreSQL"]
+    },
+    {
+      "name": "EMV Production Control",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "Industrial production control & reporting suite for general management.",
+      "language": "TypeScript",
+      "languageColor": "#3178C6",
+      "tags": ["Mining", "Enterprise", "ERP"]
+    },
+    {
+      "name": "Drowsiness Detector",
+      "url": "https://startup-hexacore.vercel.app/#proyectos",
+      "description": "Real-time computer vision system detecting driver fatigue & drowsiness.",
+      "language": "Python",
+      "languageColor": "#3776AB",
+      "tags": ["Python", "Vision", "AI"]
     }
   ],
   "links": [

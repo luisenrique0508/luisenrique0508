@@ -28,7 +28,7 @@
   <g class="pc">
     <rect x="32" y="30" width="12" height="12" rx="3" fill="#3B71F0"/>
     <text x="54" y="41.5" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="18.5" fill="#F1F5F9">Hexacore</text>
-    <rect class="psq" style="animation-delay:0.00s" x="542" y="30" width="10" height="10" rx="2" fill="#1B3470"/><rect class="psq" style="animation-delay:0.09s" x="556" y="30" width="10" height="10" rx="2" fill="#2549A8"/><rect class="psq" style="animation-delay:0.18s" x="570" y="30" width="10" height="10" rx="2" fill="#3B71F0"/><rect class="psq" style="animation-delay:0.27s" x="584" y="30" width="10" height="10" rx="2" fill="#8FB2FF"/>
+    <rect class="psq" style="animation-delay:0.00s" x="542" y="30" width="10" height="10" rx="2" fill="#1B3470"/><rect class="psq" style="animation-delay:0.08s" x="556" y="30" width="10" height="10" rx="2" fill="#2549A8"/><rect class="psq" style="animation-delay:0.16s" x="570" y="30" width="10" height="10" rx="2" fill="#3B71F0"/><rect class="psq" style="animation-delay:0.24s" x="584" y="30" width="10" height="10" rx="2" fill="#8FB2FF"/>
     <text x="32" y="88" font-family="'JetBrains Mono', monospace" font-weight="400" font-size="14" fill="#8FA3CC">Software architecture &amp; cloud studio built for</text>
     <text x="32" y="112" font-family="'JetBrains Mono', monospace" font-weight="400" font-size="14" fill="#8FA3CC">10-year maintainability.</text>
     <line x1="32" y1="138" x2="598" y2="138" stroke="#1F315E" stroke-width="1"/>

@@ -39,6 +39,16 @@
 </p>
 
 <p align="center">
+  <a href="https://startup-hexacore.vercel.app/#proyectos"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-6-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-6-light.svg"><img alt="SIFE — Electronic invoicing platform built for compliant enterprise billing." src="profile/cards/project-6-dark.svg" width="49%"></picture></a>
+  <a href="https://startup-hexacore.vercel.app/#proyectos"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-7-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-7-light.svg"><img alt="E-Commerce Suite — Full-stack commerce platform with modular NestJS API &amp; PostgreSQL." src="profile/cards/project-7-dark.svg" width="49%"></picture></a>
+</p>
+
+<p align="center">
+  <a href="https://startup-hexacore.vercel.app/#proyectos"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-8-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-8-light.svg"><img alt="EMV Production Control — Industrial production control &amp; reporting suite for general management." src="profile/cards/project-8-dark.svg" width="49%"></picture></a>
+  <a href="https://startup-hexacore.vercel.app/#proyectos"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-9-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-9-light.svg"><img alt="Drowsiness Detector — Real-time computer vision system detecting driver fatigue &amp; drowsiness." src="profile/cards/project-9-dark.svg" width="49%"></picture></a>
+</p>
+
+<p align="center">
   <a href="https://startup-hexacore.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-0-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-0-light.svg"><img alt="Hexacore (startup-hexacore)" src="profile/cards/link-0-dark.svg" width="23%"></picture></a>
   <a href="https://wa.me/59168367213?text=Hola%20Hexacore%2C%20quiero%20agendar%20una%20consultor%C3%ADa%20para%20mi%20proyecto."><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-1-light.svg"><img alt="WhatsApp (+591 68367213)" src="profile/cards/link-1-dark.svg" width="23%"></picture></a>
   <a href="https://www.linkedin.com/in/luis-enrique-ledezma-lopez-193510288/"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-2-light.svg"><img alt="LinkedIn (luis-enrique-ledezma)" src="profile/cards/link-2-dark.svg" width="23%"></picture></a>
