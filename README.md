@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img alt="Tech stack — NestJS, Angular, Astro, Vue, Go, Rust, Java, Python, TypeScript, Flutter, Kotlin, Laravel, GraphQL, RESTful, PostgreSQL, MongoDB, Supabase, Firebase, AWS, Docker, Podman, Bun" src="profile/cards/stack-dark.svg" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stack-light.svg"><img alt="Tech stack — NestJS, Angular, Astro, Vue, Go, Rust, Java, Spring Boot, Python, TypeScript, Flutter, Kotlin, Swift, Laravel, GraphQL, RESTful, PostgreSQL, MongoDB, Supabase, Firebase, AWS, Docker, Podman, Bun" src="profile/cards/stack-dark.svg" width="100%"></picture>
 </p>
 
 <p align="center">

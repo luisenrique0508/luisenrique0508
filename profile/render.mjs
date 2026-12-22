@@ -267,7 +267,53 @@ const SIMPLE_ICON_MAP = {
   gmail: "siGmail",
 };
 
-function renderIconSvg(iconKey, x, y, size, color) {
+const ICONS_DIR = path.join(ROOT, "profile", "icons");
+const customIconCache = new Map();
+
+function loadCustomIconSvg(iconKey) {
+  if (customIconCache.has(iconKey)) return customIconCache.get(iconKey);
+  const filePath = path.join(ICONS_DIR, `${iconKey}.svg`);
+  if (!fs.existsSync(filePath)) {
+    customIconCache.set(iconKey, null);
+    return null;
+  }
+  const raw = fs.readFileSync(filePath, "utf8").trim();
+  const vbMatch = raw.match(/viewBox=["']([^"']+)["']/i);
+  const [minX, minY, vbW, vbH] = vbMatch
+    ? vbMatch[1].trim().split(/[\s,]+/).map(Number)
+    : [0, 0, 24, 24];
+  const inner = raw
+    .replace(/^[\s\S]*?<svg[^>]*>/i, "")
+    .replace(/<\/svg>\s*$/i, "")
+    .trim();
+  const parsed = { minX, minY, vbW, vbH, inner };
+  customIconCache.set(iconKey, parsed);
+  return parsed;
+}
+
+function renderIconSvg(iconKey, x, y, size, color, mode = "dark") {
+  const custom = loadCustomIconSvg(iconKey);
+  if (custom) {
+    const scale = Math.min(size / custom.vbW, size / custom.vbH);
+    const dx = Number(x) + (size - custom.vbW * scale) / 2 - custom.minX * scale;
+    const dy = Number(y) + (size - custom.vbH * scale) / 2 - custom.minY * scale;
+    const prefix = `ic_${iconKey}_${mode}_`;
+    let body = custom.inner
+      .replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`)
+      .replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
+    // Ensure dark-ink wordmarks stay legible on dark cards
+    if (mode === "dark") {
+      if (iconKey === "aws") {
+        body = body.replaceAll("#222f3e", "#F1F5F9");
+      }
+      if (iconKey === "rust") {
+        body = body.replace(/fill="#000(?:000)?"/gi, 'fill="#F1F5F9"').replace(/stroke="#000(?:000)?"/gi, 'stroke="#F1F5F9"');
+      }
+    }
+    return `<g transform="translate(${dx.toFixed(2)}, ${dy.toFixed(2)}) scale(${scale.toFixed(4)})">${body}</g>`;
+  }
+
   const siExport = SIMPLE_ICON_MAP[iconKey];
   if (siExport && simpleIcons[siExport]) {
     const icon = simpleIcons[siExport];
@@ -750,7 +796,7 @@ async function renderStackCard(mode) {
     tilesSvg += `
   <g class="tile t${idx}">
     <rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tileW.toFixed(1)}" height="${tileH}" rx="12" fill="${p.tile}" stroke="${p.border}" stroke-width="1"/>
-    ${renderIconSvg(tool.icon, iconX, iconY, iconSize, iconColor)}
+    ${renderIconSvg(tool.icon, iconX, iconY, iconSize, iconColor, mode)}
     <text x="${(tx + tileW / 2).toFixed(1)}" y="${(ty + 94).toFixed(1)}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="13" fill="${p.text}">${esc(tool.name)}</text>
   </g>`;
   });
@@ -1268,7 +1314,7 @@ async function renderLinkCard(mode, link, idx) {
   ${cardChrome(w, h, p)}
   <g class="lk">
     <rect x="18" y="20" width="52" height="52" rx="12" fill="${p.tile}" stroke="${p.border}" stroke-width="1"/>
-    ${renderIconSvg(link.icon, 31, 33, 26, p.accent)}
+    ${renderIconSvg(link.icon, 31, 33, 26, p.accent, mode)}
     <text x="86" y="42" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="16" fill="${p.text}">${esc(link.label)}</text>
     <text x="86" y="64" font-family="'JetBrains Mono', monospace" font-weight="400" font-size="12" fill="${p.secondary}">${esc(link.handle)}</text>
     <rect x="${w - 26}" y="18" width="8" height="8" rx="2" fill="${p.squares[3]}"/>
